@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emagrecer+</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 480px;
+    width: 100%;
+    margin: auto;
+}
+
+.card {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    padding: 30px 25px;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(46, 139, 87, 0.25);
+    border: 1px solid rgba(255,255,255,0.5);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+h1 {
+    text-align: center;
+    color: #2E8B57;
+    font-size: 28px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    letter-spacing: -0.5px;
+}
+
+h1 span {
+    background: #2E8B57;
+    color: white;
+    font-size: 14px;
+    padding: 2px 12px;
+    border-radius: 20px;
+    letter-spacing: 0;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    opacity: 0.6;
+}
+
+input {
+    width: 100%;
+    padding: 14px 14px 14px 44px;
+    border-radius: 12px;
+    border: 2px solid #e0e0e0;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: #fafafa;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2E8B57;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(46, 139, 87, 0.1);
+}
+
+input:hover {
+    border-color: #4CAF50;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 8px;
+    border-radius: 12px;
+    border: none;
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #2E8B57, #43A047);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(46, 139, 87, 0.3);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(46, 139, 87, 0.4);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+.resultado {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f8faf8;
+    border-radius: 16px;
+    border: 1px solid #e8f0e8;
+}
+
+.result-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e8f0e8;
+}
+
+.result-item:last-child {
+    border-bottom: none;
+}
+
+.result-label {
+    color: #666;
+    font-weight: 500;
+}
+
+.result-value {
+    font-weight: 700;
+    color: #1a1a1a;
+}
+
+.imc-value {
+    font-size: 24px;
+    color: #2E8B57;
+}
+
+.classificacao-badge {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.classificacao-badge.normal { background: #4CAF50; color: white; }
+.classificacao-badge.sobrepeso { background: #FFA726; color: white; }
+.classificacao-badge.obesidade { background: #EF5350; color: white; }
+.classificacao-badge.abaixo { background: #42A5F5; color: white; }
+
+.progresso-container {
+    margin-top: 20px;
+}
+
+.progresso-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 6px;
+}
+
+.progresso {
+    height: 30px;
+    background: #e8f0e8;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.barra {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #66BB6A, #2E8B57);
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 20px;
+    position: relative;
+}
+
+.barra::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.percent-text {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.dica {
+    margin-top: 20px;
+    padding: 16px;
+    background: #fff8e1;
+    border-left: 4px solid #FFA726;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #555;
+}
+
+.dica strong {
+    color: #E65100;
+}
+
+.acoes {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.acoes button {
+    flex: 1;
+    padding: 12px;
+    font-size: 14px;
+    background: #f5f5f5;
+    color: #333;
+    box-shadow: none;
+    border: 1px solid #ddd;
+}
+
+.acoes button:hover {
+    background: #e8e8e8;
+    transform: none;
+    box-shadow: none;
+}
+
+.acoes button:last-child {
+    background: #ff5252;
+    color: white;
+    border-color: #ff5252;
+}
+
+.acoes button:last-child:hover {
+    background: #ff1744;
+}
+
+@media (max-width: 480px) {
+    .card {
+        padding: 20px;
+    }
+    h1 {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<h1>🏃 Emagrecer+ <span>Pro</span></h1>
+
+<div class="form-group">
+    <label>📏 Altura (m)</label>
+    <div class="input-wrapper">
+        <span class="input-icon">📐</span>
+        <input id="altura" type="number" step="0.01" placeholder="Ex: 1.75" min="0.5" max="3">
+    </div>
+</div>
+
+<div class="form-group">
+    <label>⚖️ Peso Atual (kg)</label>
+    <div class="input-wrapper">
+        <span class="input-icon">🏋️</span>
+        <input id="peso" type="number" step="0.1" placeholder="Ex: 70.5" min="10" max="300">
+    </div>
+</div>
+
+<div class="form-group">
+    <label>🎯 Meta de Peso (kg)</label>
+    <div class="input-wrapper">
+        <span class="input-icon">🎯</span>
+        <input id="meta" type="number" step="0.1" placeholder="Ex: 65.0" min="10" max="300">
+    </div>
+</div>
+
+<button onclick="calcular()">📊 Calcular Progresso</button>
+
+<div id="resultadoContainer" style="display: none;">
+    <div class="resultado" id="resultado"></div>
+    <div class="progresso-container">
+        <div class="progresso-header">
+            <span>Progresso para a meta</span>
+            <span id="porcentagemTexto">0%</span>
+        </div>
+        <div class="progresso">
+            <div class="barra" id="barra"></div>
+            <span class="percent-text" id="porcentagemBarra">0%</span>
+        </div>
+    </div>
+
+    <div class="dica" id="dica">
+        💡 <strong>Dica:</strong> Para emagrecer com saúde, mantenha um déficit calórico de 300-500 calorias por dia e pratique exercícios regularmente.
+    </div>
+</div>
+
+<div class="acoes">
+    <button onclick="limparDados()">🗑️ Limpar</button>
+    <button onclick="resetarProgresso()">🔄 Resetar</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+function calcular(){
+    let altura = parseFloat(document.getElementById("altura").value);
+    let peso = parseFloat(document.getElementById("peso").value);
+    let meta = parseFloat(document.getElementById("meta").value);
+
+    if(!altura || !peso || !meta || altura <= 0 || peso <= 0 || meta <= 0){
+        alert("⚠️ Preencha todos os campos com valores válidos e positivos.");
+        return;
+    }
+
+    if(altura > 3 || altura < 0.5){
+        alert("⚠️ Altura deve estar entre 0.5m e 3m.");
+        return;
+    }
+
+    if(peso < 10 || peso > 300 || meta < 10 || meta > 300){
+        alert("⚠️ Peso e meta devem estar entre 10kg e 300kg.");
+        return;
+    }
+
+    let imc = peso / (altura * altura);
+    let imcFormatado = imc.toFixed(1);
+
+    let classificacao = "";
+    let badgeClass = "";
+
+    if(imc < 18.5){
+        classificacao = "Abaixo do peso";
+        badgeClass = "abaixo";
+    } else if(imc < 25){
+        classificacao = "Peso normal";
+        badgeClass = "normal";
+    } else if(imc < 30){
+        classificacao = "Sobrepeso";
+        badgeClass = "sobrepeso";
+    } else {
+        classificacao = "Obesidade";
+        badgeClass = "obesidade";
+    }
+
+    // Calcula progresso
+    let progresso = (meta / peso) * 100;
+    progresso = Math.min(progresso, 100);
+    progresso = Math.max(progresso, 0);
+    progresso = Math.round(progresso);
+
+    let resultadoDiv = document.getElementById("resultado");
+    resultadoDiv.innerHTML = `
+        <div class="result-item">
+            <span class="result-label">📊 IMC</span>
+            <span class="result-value imc-value">${imcFormatado}</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">📋 Classificação</span>
+            <span class="result-value"><span class="classificacao-badge ${badgeClass}">${classificacao}</span></span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">🎯 Meta</span>
+            <span class="result-value">${meta} kg</span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">⚖️ Diferença</span>
+            <span class="result-value">${(peso - meta).toFixed(1)} kg</span>
+        </div>
+    `;
+
+    document.getElementById("barra").style.width = progresso + "%";
+    document.getElementById("porcentagemTexto").textContent = progresso + "%";
+    document.getElementById("porcentagemBarra").textContent = progresso + "%";
+
+    // Dicas personalizadas
+    let dica = document.getElementById("dica");
+    if(meta >= peso){
+        dica.innerHTML = `💡 <strong>Meta atingida!</strong> 🎉 Parabéns! Para manter o peso, continue com hábitos saudáveis e pratique exercícios regularmente.`;
+    } else if(progresso < 30){
+        dica.innerHTML = `💡 <strong>Dica:</strong> Comece com pequenas mudanças! Substitua refrigerantes por água e faça caminhadas de 30 minutos diários.`;
+    } else if(progresso < 60){
+        dica.innerHTML = `💡 <strong>Dica:</strong> Você está no caminho certo! Continue focando em alimentos integrais, proteínas magras e exercícios de força.`;
+    } else if(progresso < 90){
+        dica.innerHTML = `💡 <strong>Dica:</strong> Quase lá! Mantenha o ritmo, controle as porções e não esqueça de dormir bem (7-8h por noite).`;
+    } else {
+        dica.innerHTML = `💡 <strong>Dica:</strong> Último esforço! Reduza carboidratos simples e aumente a intensidade dos treinos. Você consegue! 💪`;
+    }
+
+    document.getElementById("resultadoContainer").style.display = "block";
+
+    localStorage.setItem("altura", altura);
+    localStorage.setItem("peso", peso);
+    localStorage.setItem("meta", meta);
+}
+
+function limparDados(){
+    document.getElementById("altura").value = "";
+    document.getElementById("peso").value = "";
+    document.getElementById("meta").value = "";
+    document.getElementById("resultadoContainer").style.display = "none";
+    localStorage.removeItem("altura");
+    localStorage.removeItem("peso");
+    localStorage.removeItem("meta");
+}
+
+function resetarProgresso(){
+    if(confirm("Deseja resetar o progresso? Seus dados serão mantidos, mas a barra de progresso será reiniciada.")){
+        document.getElementById("barra").style.width = "0%";
+        document.getElementById("porcentagemTexto").textContent = "0%";
+        document.getElementById("porcentagemBarra").textContent = "0%";
+        document.getElementById("resultadoContainer").style.display = "none";
+        // Recarregar dados do localStorage se existirem
+        if(localStorage.getItem("altura")){
+            document.getElementById("altura").value = localStorage.getItem("altura");
+            document.getElementById("peso").value = localStorage.getItem("peso");
+            document.getElementById("meta").value = localStorage.getItem("meta");
+        }
+    }
+}
+
+// Carregar dados salvos
+window.onload = function(){
+    if(localStorage.getItem("altura")){
+        document.getElementById("altura").value = localStorage.getItem("altura");
+        document.getElementById("peso").value = localStorage.getItem("peso");
+        document.getElementById("meta").value = localStorage.getItem("meta");
+        calcular();
+    }
+};
+
+// Suporte para tecla Enter
+document.addEventListener('keypress', function(e) {
+    if(e.key === 'Enter') {
+        calcular();
+    }
+});
+
+</script>
+
+</body>
+</html>
